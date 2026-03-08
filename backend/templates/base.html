@@ -24,7 +24,7 @@
             </div>
             
             <nav class="nav-menu">
-                <a href="/" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+                <a href="/?learner={{ learner.profile.id }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="7" height="7"></rect>
                         <rect x="14" y="3" width="7" height="7"></rect>
@@ -33,7 +33,7 @@
                     </svg>
                     <span>Dashboard</span>
                 </a>
-                <a href="/map" class="nav-item {% if active_page == 'map' %}active{% endif %}">
+                <a href="/map?learner={{ learner.profile.id }}" class="nav-item {% if active_page == 'map' %}active{% endif %}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"></circle>
                         <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
@@ -41,21 +41,21 @@
                     </svg>
                     <span>Learning Map</span>
                 </a>
-                <a href="/resources" class="nav-item {% if active_page == 'resources' %}active{% endif %}">
+                <a href="/resources?learner={{ learner.profile.id }}" class="nav-item {% if active_page == 'resources' %}active{% endif %}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                     </svg>
                     <span>Resources</span>
                 </a>
-                <a href="/practice" class="nav-item {% if active_page == 'practice' %}active{% endif %}">
+                <a href="/practice?learner={{ learner.profile.id }}" class="nav-item {% if active_page == 'practice' %}active{% endif %}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
                         <circle cx="12" cy="13" r="3"></circle>
                     </svg>
                     <span>Practice</span>
                 </a>
-                <a href="/analytics" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+                <a href="/analytics?learner={{ learner.profile.id }}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="20" x2="18" y2="10"></line>
                         <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -63,7 +63,7 @@
                     </svg>
                     <span>Analytics</span>
                 </a>
-                <a href="/profile" class="nav-item {% if active_page == 'profile' %}active{% endif %}">
+                <a href="/profile?learner={{ learner.profile.id }}" class="nav-item {% if active_page == 'profile' %}active{% endif %}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
@@ -75,13 +75,14 @@
             <!-- Learner Selector -->
             <div class="learner-selector">
                 <label class="selector-label">Current Learner</label>
-                <select id="learner-select" class="selector-input" onchange="window.location.href='/?learner=' + this.value">
+                <select id="learner-select" class="selector-input" onchange="switchLearner(this.value)">
                     {% for l in all_learners %}
                     <option value="{{ l.profile.id }}" {% if l.profile.id == learner.profile.id %}selected{% endif %}>
-                        {{ l.profile.name }}
+                        {{ l.profile.name }} ({{ l.profile.role }})
                     </option>
                     {% endfor %}
                 </select>
+                <p class="selector-hint">{{ learner.profile.target_topic }}</p>
             </div>
         </aside>
         
@@ -164,6 +165,12 @@
     
     <script>
         const learnerId = "{{ learner.profile.id }}";
+        
+        function switchLearner(newLearnerId) {
+            // Get current path and preserve it when switching learners
+            const currentPath = window.location.pathname;
+            window.location.href = currentPath + '?learner=' + newLearnerId;
+        }
         
         function sendQuickMessage(message) {
             document.getElementById('chat-input').value = message;

@@ -135,6 +135,16 @@ body {
     font-size: 0.875rem;
 }
 
+.selector-hint {
+    font-size: 0.7rem;
+    color: var(--primary);
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: rgba(20, 184, 166, 0.1);
+    border-radius: 4px;
+    text-align: center;
+}
+
 /* Main Content */
 .main-content {
     flex: 1;
