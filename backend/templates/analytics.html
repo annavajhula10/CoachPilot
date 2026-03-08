@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Next Step Coach{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px; color: var(--primary);">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        Analytics & Progress
+    </h1>
+    <p>Track your learning journey</p>
+</div>
+
+<!-- Top Stats -->
+<div class="analytics-stats">
+    <div class="stat-card">
+        <p class="stat-label">Overall Mastery</p>
+        <p class="stat-value">{{ stats.overall_mastery }}%</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Mastered</p>
+        <p class="stat-value">{{ stats.mastered_count }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">In Progress</p>
+        <p class="stat-value">{{ stats.learning_count }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Weak Areas</p>
+        <p class="stat-value">{{ stats.weak_count }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Goal Readiness</p>
+        <p class="stat-value">{{ stats.readiness }}%</p>
+    </div>
+</div>
+
+<div class="analytics-grid">
+    <!-- Mastery Over Time -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; color: var(--primary);">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                    <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+                Mastery Over Time
+            </h3>
+        </div>
+        <div class="card-content">
+            <div style="height: 200px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;">
+                {% for p in learner.progress %}
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.75rem;">
+                    <span style="width: 70px; color: var(--muted-foreground);">{{ p.date }}</span>
+                    <div style="flex: 1; height: 20px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                        <div style="width: {{ p.mastery }}%; height: 100%; background: linear-gradient(90deg, var(--primary), #2dd4bf);"></div>
+                    </div>
+                    <span style="width: 45px; text-align: right; font-weight: 600;">{{ p.mastery }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confidence by Subtopic -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; color: var(--primary);">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+                Confidence by Subtopic
+            </h3>
+        </div>
+        <div class="card-content">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                {% for skill in learner.profile.subtopic_confidence %}
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.75rem;">
+                    <span style="width: 100px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ skill.name }}</span>
+                    <div style="flex: 1; height: 20px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                        {% if skill.confidence > 60 %}
+                        <div style="width: {{ skill.confidence }}%; height: 100%; background: var(--success);"></div>
+                        {% elif skill.confidence > 35 %}
+                        <div style="width: {{ skill.confidence }}%; height: 100%; background: var(--warning);"></div>
+                        {% else %}
+                        <div style="width: {{ skill.confidence }}%; height: 100%; background: var(--destructive);"></div>
+                        {% endif %}
+                    </div>
+                    <span style="width: 40px; text-align: right; font-weight: 600;">{{ skill.confidence }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="analytics-grid">
+    <!-- Strongest Areas -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; color: var(--success);">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                </svg>
+                Strongest Areas
+            </h3>
+        </div>
+        <div class="card-content">
+            {% for skill in strongest %}
+            <div class="strength-item">
+                <div class="strength-header">
+                    <span>{{ skill.name }}</span>
+                    <span class="strength-value">{{ skill.confidence }}%</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ skill.confidence }}%; background: var(--success);"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Areas Needing Work -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; color: var(--warning);">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="6"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+                Areas Needing Work
+            </h3>
+        </div>
+        <div class="card-content">
+            {% for skill in weakest %}
+            <div class="weakness-item">
+                <div class="weakness-header">
+                    <span>{{ skill.name }}</span>
+                    <span class="weakness-value">{{ skill.confidence }}%</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ skill.confidence }}%; background: var(--warning);"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

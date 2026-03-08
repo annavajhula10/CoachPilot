@@ -1,73 +1,129 @@
-# Welcome to your Lovable project
+# Next Step Coach
 
-## Project info
+An AI-powered learning companion that helps you know exactly what to learn next. Next Step Coach analyzes your skills, goals, and learning patterns to recommend the highest-impact next step.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features
 
-## How can I edit this code?
+- **Smart Recommendations** - Personalized learning paths based on your progress and goals
+- **Gap Analysis** - Identifies weak spots before they slow you down
+- **Practice Scenarios** - Real-world exercises matched to your skill level
+- **Curated Resources** - Exact video snippets, articles, and courses that matter
+- **Learning Map** - Visual knowledge graph showing concept dependencies
+- **Analytics Dashboard** - Track your mastery over time
+- **CoachPilot Chatbot** - AI assistant that helps you with:
+  - Skills to learn next
+  - Identifying weak areas
+  - Resource recommendations
+  - Personalized study plans
 
-There are several ways of editing your application.
+## Tech Stack
 
-**Use Lovable**
+- **Framework**: FastAPI (Python)
+- **Templates**: Jinja2
+- **Styling**: Custom CSS (Dark Theme)
+- **AI**: Google Gemini API (optional)
+- **Interactivity**: Alpine.js + HTMX
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Getting Started
 
-Changes made via Lovable will be committed automatically to this repo.
+### Prerequisites
 
-**Use your preferred IDE**
+- Python 3.10+
+- pip
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Installation
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```bash
+# Clone the repository
+git clone https://github.com/afeef06/next-step-coach.git
 
-Follow these steps:
+# Navigate to project directory
+cd next-step-coach
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# Navigate to backend directory
+cd backend
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Create virtual environment
+python -m venv venv
 
-# Step 3: Install the necessary dependencies.
-npm i
+# Activate virtual environment
+# On Windows:
+venv\Scripts\activate
+# On macOS/Linux:
+source venv/bin/activate
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+# Install dependencies
+pip install -r requirements.txt
+
+# Copy environment file (optional - for AI features)
+copy .env.example .env  # Windows
+# cp .env.example .env  # macOS/Linux
+
+# Start the server
+python main.py
 ```
 
-**Edit a file directly in GitHub**
+The application will be available at `http://localhost:8000`
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## API Documentation
 
-**Use GitHub Codespaces**
+Visit `http://localhost:8000/docs` for interactive API documentation (Swagger UI).
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Key Endpoints
 
-## What technologies are used for this project?
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Dashboard page |
+| `/map` | GET | Learning map page |
+| `/resources` | GET | Resources page |
+| `/practice` | GET | Practice scenarios page |
+| `/analytics` | GET | Analytics page |
+| `/profile` | GET | Profile page |
+| `/api/learners` | GET | Get all learners |
+| `/api/learners/{id}` | GET | Get learner by ID |
+| `/api/chat` | POST | Chat with CoachPilot AI |
+| `/health` | GET | Health check |
 
-This project is built with:
+## Project Structure
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```
+├── backend/
+│   ├── main.py              # FastAPI application
+│   ├── models.py            # Pydantic models
+│   ├── data.py              # Sample learner data + persistence
+│   ├── chatbot.py           # Gemini AI integration
+│   ├── requirements.txt     # Python dependencies
+│   ├── .env.example         # Environment variables template
+│   ├── templates/           # Jinja2 HTML templates
+│   │   ├── base.html        # Base layout with sidebar
+│   │   ├── dashboard.html   # Dashboard page
+│   │   ├── learning_map.html
+│   │   ├── resources.html
+│   │   ├── practice.html
+│   │   ├── analytics.html
+│   │   └── profile.html
+│   └── static/
+│       └── css/
+│           └── style.css    # Application styles
+```
 
-## How can I deploy this project?
+## Sample Learners
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+The app includes three sample learner profiles:
 
-## Can I connect a custom domain to my Lovable project?
+1. **Sarah Chen** - Product Manager learning SQL for Product Analytics
+2. **Marcus Johnson** - Software Engineer learning System Design
+3. **Priya Sharma** - Financial Analyst learning Python
 
-Yes, you can!
+## Environment Variables
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+### backend/.env
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+```env
+GEMINI_API_KEY=your_gemini_api_key
+USE_AI=false  # Set to "true" to enable AI responses
+```
+
+## License
+
+MIT

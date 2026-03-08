@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Next Step Coach{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome back, {{ learner.profile.name.split()[0] }} 👋</h1>
+    <p>Learning <span class="text-primary">{{ learner.profile.target_topic }}</span> · {{ learner.profile.proficiency_level }} level</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Overall Mastery</span>
+            <svg class="stat-icon text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 6v6l4 2"></path>
+            </svg>
+        </div>
+        <p class="stat-value">{{ stats.overall_mastery }}%</p>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Concepts Mastered</span>
+            <svg class="stat-icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        </div>
+        <p class="stat-value">{{ stats.mastered_count }}/{{ stats.total_concepts }}</p>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Weak Areas</span>
+            <svg class="stat-icon text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+        <p class="stat-value">{{ stats.weak_count }}</p>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Weekly Goal</span>
+            <svg class="stat-icon text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+        </div>
+        <p class="stat-value">{{ learner.profile.weekly_hours }}h</p>
+    </div>
+</div>
+
+<div class="content-grid">
+    <!-- Recommendations -->
+    <div>
+        <div class="section-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="9" y1="18" x2="15" y2="18"></line>
+                <line x1="10" y1="22" x2="14" y2="22"></line>
+                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+            </svg>
+            <h2>What You Should Learn Next</h2>
+        </div>
+        
+        <div class="recommendations-list">
+            {% for rec in learner.recommendations %}
+            {% if not rec.completed %}
+            <div class="recommendation-card action-card">
+                <div class="rec-header">
+                    <div class="rec-priority-indicator priority-{{ rec.priority }}">
+                        {% if rec.priority == 'critical' %}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        {% elif rec.priority == 'high' %}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        {% else %}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        {% endif %}
+                    </div>
+                    <div class="rec-content">
+                        <div class="rec-title-row">
+                            <span class="rec-title">{{ rec.concept }}</span>
+                            <span class="badge badge-{{ rec.priority }}">{{ rec.priority }}</span>
+                        </div>
+                        <p class="rec-reason">{{ rec.reason }}</p>
+                        <div class="rec-meta">
+                            <span class="rec-meta-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                {{ rec.estimated_minutes }} min
+                            </span>
+                            {% if rec.unlocks_next %}
+                            <span class="rec-meta-item unlock-info">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                Unlocks: {{ rec.unlocks_next | join(', ') }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="rec-actions">
+                            {% set actions = rec_actions.get(rec.id, {}) %}
+                            {% if actions.get('primary_resource') %}
+                            <a href="{{ actions.primary_resource.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-action">
+                                {% if actions.primary_resource.type == 'video' %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                                Watch Tutorial
+                                {% elif actions.primary_resource.type == 'tutorial' %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                                Start Tutorial
+                                {% elif actions.primary_resource.type == 'course' %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                                </svg>
+                                Take Course
+                                {% else %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                                Start Learning
+                                {% endif %}
+                            </a>
+                            {% else %}
+                            <a href="/resources" class="btn btn-primary btn-action">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                                Find Resources
+                            </a>
+                            {% endif %}
+                            
+                            {% if actions.get('primary_scenario') %}
+                            <a href="/practice" class="btn btn-secondary btn-action practice-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                                </svg>
+                                Practice Now
+                            </a>
+                            {% else %}
+                            <a href="/map" class="btn btn-secondary btn-action">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                                </svg>
+                                View in Map
+                            </a>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Show related resource info -->
+                        {% if actions.get('primary_resource') %}
+                        <div class="rec-resource-hint">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span>{{ actions.primary_resource.title }} by {{ actions.primary_resource.creator }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+            
+            {% set completed_count = learner.recommendations | selectattr('completed') | list | length %}
+            {% if completed_count > 0 %}
+            <div class="completed-section">
+                <button class="completed-toggle" onclick="toggleCompleted()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    {{ completed_count }} completed item{{ 's' if completed_count > 1 else '' }}
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <div class="completed-list" id="completed-list" style="display: none;">
+                    {% for rec in learner.recommendations %}
+                    {% if rec.completed %}
+                    <div class="recommendation-card completed-card">
+                        <div class="rec-header">
+                            <div class="rec-check">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                            </div>
+                            <div class="rec-content">
+                                <span class="rec-title completed">{{ rec.concept }}</span>
+                                <p class="rec-reason">{{ rec.reason }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+    function toggleCompleted() {
+        const list = document.getElementById('completed-list');
+        const btn = document.querySelector('.completed-toggle');
+        if (list.style.display === 'none') {
+            list.style.display = 'block';
+            btn.classList.add('expanded');
+        } else {
+            list.style.display = 'none';
+            btn.classList.remove('expanded');
+        }
+    }
+    </script>
+    
+    <!-- Sidebar -->
+    <div class="sidebar-cards">
+        <!-- Progress Chart -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; color: var(--primary);">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                    Mastery Over Time
+                </h3>
+            </div>
+            <div class="card-content">
+                <div class="chart-placeholder">
+                    <div style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 10px;">
+                        {% for p in learner.progress[-7:] %}
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.75rem;">
+                            <span style="width: 60px; color: var(--muted-foreground);">{{ p.date[-5:] }}</span>
+                            <div style="flex: 1; height: 16px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                <div style="width: {{ p.mastery }}%; height: 100%; background: var(--primary);"></div>
+                            </div>
+                            <span style="width: 40px; text-align: right;">{{ p.mastery }}%</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Skill Confidence -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Skill Confidence</h3>
+            </div>
+            <div class="card-content">
+                {% for skill in learner.profile.subtopic_confidence[:6] %}
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <span class="skill-name">{{ skill.name }}</span>
+                        <span class="skill-value">{{ skill.confidence }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: {{ skill.confidence }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Goals -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; color: var(--primary);">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="6"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                    </svg>
+                    Goals
+                </h3>
+            </div>
+            <div class="card-content">
+                <ul class="goals-list">
+                    {% for goal in learner.profile.goals %}
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                        {{ goal }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% if learner.profile.deadline %}
+                <div class="deadline-warning">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Deadline: {{ learner.profile.deadline }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Next Step Coach{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-background text-foreground">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                    <span class="logo-text">Next Step Coach</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="/" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/map" class="nav-item {% if active_page == 'map' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                        <path d="M2 12h20"></path>
+                    </svg>
+                    <span>Learning Map</span>
+                </a>
+                <a href="/resources" class="nav-item {% if active_page == 'resources' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>Resources</span>
+                </a>
+                <a href="/practice" class="nav-item {% if active_page == 'practice' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                        <circle cx="12" cy="13" r="3"></circle>
+                    </svg>
+                    <span>Practice</span>
+                </a>
+                <a href="/analytics" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Analytics</span>
+                </a>
+                <a href="/profile" class="nav-item {% if active_page == 'profile' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Profile</span>
+                </a>
+            </nav>
+            
+            <!-- Learner Selector -->
+            <div class="learner-selector">
+                <label class="selector-label">Current Learner</label>
+                <select id="learner-select" class="selector-input" onchange="window.location.href='/?learner=' + this.value">
+                    {% for l in all_learners %}
+                    <option value="{{ l.profile.id }}" {% if l.profile.id == learner.profile.id %}selected{% endif %}>
+                        {{ l.profile.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <!-- Chatbot -->
+    <div x-data="{ open: false }" class="chatbot-container">
+        <button @click="open = !open" class="chatbot-toggle" :aria-label="open ? 'Close chat' : 'Open chat'">
+            <svg x-show="!open" class="chatbot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <svg x-show="open" class="chatbot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        
+        <div x-show="open" x-transition class="chatbot-window">
+            <div class="chatbot-header">
+                <div class="chatbot-title">
+                    <svg class="chatbot-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"></path>
+                    </svg>
+                    <div>
+                        <h3>CoachPilot</h3>
+                        <p class="chatbot-subtitle">Smart Assistant</p>
+                    </div>
+                </div>
+                <button @click="open = false" class="chatbot-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="chat-messages" class="chatbot-messages">
+                <div class="chat-message assistant">
+                    <div class="message-avatar assistant-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                        </svg>
+                    </div>
+                    <div class="message-content">
+                        Hi {{ learner.profile.name.split()[0] }}! 👋 I'm CoachPilot, your AI learning assistant.
+                        <br><br>
+                        I can help you with:
+                        <ul>
+                            <li><strong>Skills to learn next</strong></li>
+                            <li><strong>Weak areas</strong> to focus on</li>
+                            <li><strong>Resources</strong> for your learning</li>
+                            <li><strong>Study plans</strong> personalized to you</li>
+                        </ul>
+                        What would you like help with?
+                    </div>
+                </div>
+                <div class="chat-suggestions">
+                    <button class="quick-action" onclick="sendQuickMessage('What should I learn next?')">What should I learn next?</button>
+                    <button class="quick-action" onclick="sendQuickMessage('What are my weak areas?')">Show my weak areas</button>
+                    <button class="quick-action" onclick="sendQuickMessage('Can you recommend some resources?')">Recommend resources</button>
+                </div>
+            </div>
+            
+            <form class="chatbot-input" onsubmit="sendChatMessage(event)">
+                <input type="text" id="chat-input" placeholder="Message CoachPilot..." autocomplete="off">
+                <button type="submit" class="send-button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const learnerId = "{{ learner.profile.id }}";
+        
+        function sendQuickMessage(message) {
+            document.getElementById('chat-input').value = message;
+            sendChatMessage(new Event('submit'));
+        }
+        
+        function removeExistingSuggestions() {
+            const existing = document.querySelectorAll('.chat-suggestions');
+            existing.forEach(el => el.remove());
+        }
+        
+        async function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const messagesDiv = document.getElementById('chat-messages');
+            
+            // Remove existing suggestion buttons
+            removeExistingSuggestions();
+            
+            // Add user message
+            messagesDiv.innerHTML += `
+                <div class="chat-message user">
+                    <div class="message-content">${escapeHtml(message)}</div>
+                    <div class="message-avatar user-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                </div>
+            `;
+            
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            // Add typing indicator
+            const typingId = 'typing-' + Date.now();
+            messagesDiv.innerHTML += `
+                <div id="${typingId}" class="chat-message assistant">
+                    <div class="message-avatar assistant-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </div>
+                    <div class="message-content typing">
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+            `;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        learner_id: learnerId,
+                        messages: [{ role: 'user', content: message }]
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Remove typing indicator
+                document.getElementById(typingId)?.remove();
+                
+                // Create assistant message container
+                const messageId = 'msg-' + Date.now();
+                messagesDiv.innerHTML += `
+                    <div class="chat-message assistant">
+                        <div class="message-avatar assistant-avatar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                            </svg>
+                        </div>
+                        <div id="${messageId}" class="message-content"></div>
+                    </div>
+                `;
+                
+                // Type out the response with animation
+                await typeWriter(messageId, data.response, data.suggestions || []);
+                
+            } catch (error) {
+                document.getElementById(typingId)?.remove();
+                messagesDiv.innerHTML += `
+                    <div class="chat-message assistant">
+                        <div class="message-avatar assistant-avatar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </div>
+                        <div class="message-content error">Sorry, something went wrong. Please try again.</div>
+                    </div>
+                `;
+                // Add default suggestions on error
+                addSuggestions(['What should I learn next?', 'Show my progress', 'Recommend resources']);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+        }
+        
+        async function typeWriter(elementId, text, suggestions) {
+            const element = document.getElementById(elementId);
+            const messagesDiv = document.getElementById('chat-messages');
+            const formattedText = formatMarkdown(text);
+            
+            // Add typing cursor class
+            element.classList.add('typing-text');
+            
+            // Split into chunks (by words for faster typing)
+            const words = formattedText.split(/(\s+)/);
+            let currentHtml = '';
+            let wordIndex = 0;
+            
+            return new Promise((resolve) => {
+                function typeNextChunk() {
+                    if (wordIndex < words.length) {
+                        // Add multiple words at a time for smoother, faster typing
+                        const chunkSize = 2;
+                        for (let i = 0; i < chunkSize && wordIndex < words.length; i++) {
+                            currentHtml += words[wordIndex];
+                            wordIndex++;
+                        }
+                        element.innerHTML = currentHtml;
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                        
+                        // Vary the speed slightly for natural feel
+                        const delay = Math.random() * 25 + 20;
+                        setTimeout(typeNextChunk, delay);
+                    } else {
+                        // Remove typing cursor
+                        element.classList.remove('typing-text');
+                        // Typing complete, add suggestions
+                        addSuggestions(suggestions);
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                        resolve();
+                    }
+                }
+                typeNextChunk();
+            });
+        }
+        
+        function addSuggestions(suggestions) {
+            if (!suggestions || suggestions.length === 0) return;
+            
+            const messagesDiv = document.getElementById('chat-messages');
+            const suggestionsHtml = suggestions.map(s => 
+                `<button class="quick-action" onclick="sendQuickMessage('${escapeHtml(s)}')">${escapeHtml(s)}</button>`
+            ).join('');
+            
+            messagesDiv.innerHTML += `<div class="chat-suggestions">${suggestionsHtml}</div>`;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatMarkdown(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/\n/g, '<br>')
+                .replace(/• /g, '<br>• ');
+        }
+    </script>
+</body>
+</html>
